@@ -121,7 +121,40 @@ const questions=[
 let player="",idx=0,score=0,selected=new Set(),locked=false,startedAt=0;
 function screen(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");}
 function reports(){try{return JSON.parse(localStorage.getItem("osonQuizReports")||"[]")}catch{return []}}
-function saveReport(item){const r=reports();r.unshift(item);localStorage.setItem("osonQuizReports",JSON.stringify(r));}
+const SUPABASE_URL = "BU_YERGA_API_URL";
+const SUPABASE_KEY = "BU_YERGA_PUBLISHABLE_KEY";
+
+async function saveReport(item) {
+    const r = reports();
+    r.unshift(item);
+    localStorage.setItem("osonQuizReports", JSON.stringify(r));
+
+    try {
+        const response = await fetch(
+            SUPABASE_URL + "/rest/v1/quiz_results",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": "Bearer " + SUPABASE_KEY,
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({
+                    player_name: item.name,
+                    score: item.correct,
+                    total_questions: item.correct + item.incorrect
+                })
+            }
+        );
+
+        if (!response.ok) {
+            console.error("Supabase xatosi:", await response.text());
+        }
+    } catch (error) {
+        console.error("Internet xatosi:", error);
+    }
+}
 $("start").onclick=()=>{player=$("player").value.trim();if(!player){$("player").focus();$("player").placeholder="Avval ismingni yoz!";return}idx=0;score=0;startedAt=Date.now();$("playerTag").textContent="👤 "+player;screen("quiz");renderQuestion()};
 function renderQuestion(){
  const q=questions[idx];selected.clear();locked=false;$("qcount").textContent=`SAVOL ${idx+1}/${questions.length}`;$("bar").style.width=`${idx/questions.length*100}%`;$("question").textContent=q.q;$("hint").textContent=q.right.length===2?"Ikkita javobni tanlang.":"Bitta javobni tanlang.";$("feedback").textContent="";$("next").disabled=true;$("next").textContent=idx===questions.length-1?"NATIJANI KO‘RISH →":"KEYINGI SAVOL →";$("answers").innerHTML="";
@@ -144,7 +177,66 @@ $("backHome").onclick=()=>screen("home");
 $("login").onclick=()=>{if($("adminPass").value==="2468"){loadDashboard();screen("dashboard")}else $("loginNote").textContent="Parol noto‘g‘ri."};
 $("adminPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("login").click()});
 $("logout").onclick=()=>screen("home");
-function loadDashboard(){const r=reports();$("total").textContent=r.length;$("avg").textContent=(r.length?Math.round(r.reduce((a,x)=>a+x.percent,0)/r.length):0)+"%";$("best").textContent=(r.length?Math.max(...r.map(x=>x.percent)):0)+"%";$("reports").innerHTML="";r.forEach(x=>{const tr=document.createElement("tr");[x.name,x.correct,x.incorrect,x.percent+"%",x.date].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});$("reports").append(tr)})}
+async function loadDashboard() {
+    try {
+        const response = await fetch(
+            SUPABASE_URL + "/rest/v1/quiz_results?select=*&order=created_at.desc",
+            {
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": "Bearer " + SUPABASE_KEY
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const r = await response.json();
+
+        $("total").textContent = r.length;
+
+        $("avg").textContent = (
+            r.length
+                ? Math.round(r.reduce((a, x) => a + (x.score / x.total_questions * 100), 0) / r.length)
+                : 0
+        ) + "%";
+
+        $("best").textContent = (
+            r.length
+                ? Math.max(...r.map(x => Math.round(x.score / x.total_questions * 100)))
+                : 0
+        ) + "%";
+
+        $("reports").innerHTML = "";
+
+        r.forEach(x => {
+            const pct = Math.round(x.score / x.total_questions * 100);
+            const date = new Date(x.created_at).toLocaleString("uz-UZ");
+
+            const tr = document.createElement("tr");
+
+            [
+                x.player_name,
+                x.score,
+                x.total_questions - x.score,
+                pct + "%",
+                date
+            ].forEach(v => {
+                const td = document.createElement("td");
+                td.textContent = v;
+                tr.append(td);
+            });
+
+            $("reports").append(tr);
+        });
+
+    } catch (error) {
+        console.error("Xatolik:", error);
+        alert("Natijalarni yuklashda xatolik yuz berdi!");
+    }
+}
 $("export").onclick=()=>{const rows=[["Ism","Togri","Notogri","Foiz","Sana"],...reports().map(x=>[x.name,x.correct,x.incorrect,x.percent,x.date])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(";")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="oson_savol_javob_hisobot.csv";a.click();URL.revokeObjectURL(a.href)};
 </script>
 </body></html>
