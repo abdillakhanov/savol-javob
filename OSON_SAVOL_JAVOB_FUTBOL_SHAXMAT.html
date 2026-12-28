@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OSON SAVOL JAVOB — Gaming Quiz</title>
+<style>
+:root{--bg:#080817;--panel:#12122b;--panel2:#1b1b3c;--ink:#f5f3ff;--muted:#aaa8ca;--purple:#a855f7;--cyan:#22d3ee;--pink:#f472b6;--green:#4ade80;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 system-ui,Segoe UI,sans-serif;background:radial-gradient(ellipse at 15% 0%,#30205b 0,transparent 38%),radial-gradient(ellipse at 90% 85%,#073b50 0,transparent 35%),var(--bg)}
+button,input{font:inherit}button{cursor:pointer;border:0}
+.wrap{width:min(920px,100%);margin:auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.brand{font-weight:1000;letter-spacing:1.5px;font-size:clamp(17px,4vw,24px);text-shadow:0 0 18px #a855f7}
+.badge{color:var(--cyan);font-size:12px;border:1px solid #22d3ee66;padding:6px 10px;border-radius:99px}
+.card{background:linear-gradient(145deg,#171733ee,#101024f2);border:1px solid #a855f744;border-radius:22px;padding:clamp(20px,5vw,36px);box-shadow:0 18px 60px #0008,0 0 28px #8b5cf622}
+.screen{display:none}.screen.active{display:block}
+h1{font-size:clamp(30px,7vw,52px);line-height:1.12;margin:10px 0 12px;font-weight:1000}
+h2{font-size:clamp(21px,4vw,30px);margin:8px 0 18px}
+.sub{color:var(--muted);max-width:620px}
+input{width:100%;padding:14px 16px;background:#09091b;border:1px solid #7770a8;border-radius:12px;color:white;margin:12px 0 16px;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #22d3ee22}
+.primary{width:100%;padding:15px 18px;border-radius:13px;color:white;font-weight:900;letter-spacing:.7px;background:linear-gradient(100deg,#7c3aed,#c026d3);box-shadow:0 5px 0 #4c1d95,0 0 24px #a855f755}
+.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #4c1d95}
+.ghost{padding:9px 13px;border:1px solid #ffffff30;background:#ffffff0c;color:var(--muted);border-radius:10px}
+.admin-link{background:none;color:#9994bd;text-decoration:underline;margin-top:20px;font-size:13px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.pill{background:#ffffff0d;border:1px solid #ffffff18;padding:8px 12px;border-radius:99px;color:#d8d5f3;font-size:13px}
+.progress{height:8px;background:#ffffff16;border-radius:20px;overflow:hidden;margin:16px 0 22px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:width .25s}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answer{padding:15px;text-align:left;color:var(--ink);border:1px solid #7770a855;background:#ffffff09;border-radius:13px;min-height:58px}
+.answer:hover:not(:disabled){border-color:var(--cyan);background:#22d3ee12}
+.answer.selected{border-color:var(--purple);background:#a855f733}
+.answer.good{border-color:var(--green);background:#4ade8020}.answer.wrong{border-color:var(--red);background:#fb718520}
+.note{min-height:28px;color:var(--muted);margin:16px 0}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:11px 9px;border-bottom:1px solid #ffffff18;text-align:left;white-space:nowrap}th{color:var(--cyan)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}.kpi{padding:15px;background:#ffffff0b;border:1px solid #ffffff16;border-radius:14px}.kpi b{display:block;font-size:25px;color:var(--cyan)}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:560px){.answers{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.wrap{padding:14px 12px 32px}.card{border-radius:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">⚡ OSON SAVOL JAVOB</div><div class="badge">FUTBOL + SHAXMAT • 30 SAVOL</div></header>
+<section class="screen active card" id="home">
+ <div class="badge">FUTBOL VA SHAXMAT — 30 TA SAVOL</div>
+ <h1>O‘YINGA<br><span style="color:var(--cyan)">TAYYORMISAN?</span></h1>
+ <p class="sub">Futbol va shaxmat bo‘yicha bilimingni sinab ko‘r!</p>
+ <label for="player">O‘yinchi isming</label><input id="player" maxlength="30" placeholder="Ismingni yoz..." autocomplete="name">
+ <button class="primary" id="start">▶ O‘YINNI BOSHLASH</button>
+ <button class="admin-link" id="adminOpen">Admin panelga kirish</button>
+</section>
+<section class="screen card" id="quiz">
+ <div class="row"><span class="badge" id="qcount">SAVOL 1/30</span><span class="pill" id="playerTag"></span></div>
+ <div class="progress"><div id="bar"></div></div>
+ <h2 id="question"></h2>
+ <p class="small" id="hint">Bitta javobni tanlang.</p>
+ <div class="answers" id="answers"></div>
+ <p class="note" id="feedback" aria-live="polite"></p>
+ <button class="primary" id="next" disabled>KEYINGI SAVOL →</button>
+</section>
+<section class="screen card" id="result">
+ <div class="badge">NATIJA</div><h1 id="resultTitle">BARAKALLA!</h1>
+ <p class="sub" id="resultText"></p>
+ <div class="kpis"><div class="kpi"><b id="correct">0</b><span class="small">To‘g‘ri</span></div><div class="kpi"><b id="incorrect">0</b><span class="small">Noto‘g‘ri</span></div><div class="kpi"><b id="percent">0%</b><span class="small">Natija</span></div></div>
+ <button class="primary" id="again">↻ QAYTA O‘YNASH</button>
+ <button class="ghost" style="width:100%;margin-top:12px" id="homeBtn">BOSH SAHIFA</button>
+</section>
+<section class="screen card" id="adminLogin">
+ <button class="ghost" id="backHome">← Orqaga</button><h2>🔐 ADMIN KIRISH</h2>
+ <p class="sub">Admin parolini kiriting.</p>
+ <input id="adminPass" type="password" placeholder="Admin paroli">
+ <button class="primary" id="login">KIRISH</button><p class="note" id="loginNote"></p>
+</section>
+<section class="screen card" id="dashboard">
+ <div class="row"><div><div class="badge">CONTROL CENTER</div><h2>🎮 ADMIN PANEL</h2></div><button class="ghost" id="logout">Chiqish</button></div>
+ <div class="kpis"><div class="kpi"><b id="total">0</b><span class="small">Jami o‘yin</span></div><div class="kpi"><b id="avg">0%</b><span class="small">O‘rtacha natija</span></div><div class="kpi"><b id="best">0%</b><span class="small">Eng yaxshi</span></div></div>
+ <div class="row" style="margin:14px 0"><h2 style="font-size:18px;margin:0">O‘yinchilar hisoboti</h2><button class="ghost" id="export">CSV yuklash</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Ism</th><th>To‘g‘ri</th><th>Noto‘g‘ri</th><th>Natija</th><th>Sana</th></tr></thead><tbody id="reports"></tbody></table></div>
+ <p class="small" style="margin-top:18px">Eslatma: bu sinov versiyasi hisobotlarni faqat shu brauzerda saqlaydi. Saytga joylab, boshqa odamlarning natijalarini bir joyga yig‘ish uchun keyin umumiy onlayn ma’lumotlar bazasini ulaymiz.</p>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const questions=[
+ // FUTBOL — 15 ta
+ {q:"Futbol jamoasida maydonda nechta o‘yinchi bo‘ladi?",a:["9 ta","10 ta","11 ta","12 ta"],right:["11 ta"],info:"Har bir jamoada maydonda 11 nafar o‘yinchi bo‘ladi."},
+ {q:"Futbol uchrashuvining asosiy vaqti necha daqiqa?",a:["60 daqiqa","80 daqiqa","90 daqiqa","100 daqiqa"],right:["90 daqiqa"],info:"Asosiy vaqt 45 daqiqadan ikki bo‘limdan iborat."},
+ {q:"Futbolda darvozabonning vazifasi nima?",a:["Darvozani himoya qilish","Hakamlik qilish","Muxlislarga chipta berish","Maydonni tozalash"],right:["Darvozani himoya qilish"],info:"Darvozabon raqibning gol urishiga to‘sqinlik qiladi."},
+ {q:"Futbolda penalti nuqtasi darvozadan necha metr uzoqda?",a:["9 metr","10 metr","11 metr","12 metr"],right:["11 metr"],info:"Penalti nuqtasi darvoza chizig‘idan 11 metr uzoqda."},
+ {q:"Futbolda qizil kartochka nimani anglatadi?",a:["Ogohlantirish","O‘yindan chetlatish","Gol hisoblanishi","Tanaffus"],right:["O‘yindan chetlatish"],info:"Qizil kartochka olgan o‘yinchi maydondan chetlatiladi."},
+ {q:"Futbol maydonining har bir tomonida nima joylashgan?",a:["Basketbol savati","Darvoza","Tennis stoli","Suzish havzasi"],right:["Darvoza"],info:"Futbolning maqsadi raqib darvozasiga to‘p kiritish."},
+ {q:"Futbolda burchak to‘pi qachon belgilanadi?",a:["To‘p yon chiziqdan chiqsa","Himoyachi oxirgi tegib, to‘p darvoza chizig‘idan chiqsa","Gol urilsa","Tanaffus boshlansa"],right:["Himoyachi oxirgi tegib, to‘p darvoza chizig‘idan chiqsa"],info:"Bunda hujum qilayotgan jamoaga burchak to‘pi beriladi."},
+ {q:"FIFA Jahon chempionati odatda necha yilda bir marta o‘tkaziladi?",a:["Har 2 yilda","Har 3 yilda","Har 4 yilda","Har 5 yilda"],right:["Har 4 yilda"],info:"Erkaklar o‘rtasidagi FIFA Jahon chempionati odatda to‘rt yilda o‘tkaziladi."},
+ {q:"Futbolda bir jamoa asosiy tarkibda nechta darvozabon bilan maydonga tushadi?",a:["1 ta","2 ta","3 ta","4 ta"],right:["1 ta"],info:"Odatda maydonda har jamoaning bitta darvozaboni bo‘ladi."},
+ {q:"Futbolda hakam nimani boshqaradi?",a:["Faqat muxlislarni","O‘yin qoidalariga rioya etilishini","Televizorni","Stadion chiroqlarini"],right:["O‘yin qoidalariga rioya etilishini"],info:"Hakam uchrashuv davomida qoidalarga rioya qilinishini nazorat qiladi."},
+ {q:"Futbolda gol qachon hisoblanadi?",a:["To‘p darvoza chizig‘idan to‘liq o‘tganda","To‘p ustunga tekkanda","To‘p maydon markaziga kelganda","Darvozabon to‘pni ushlaganda"],right:["To‘p darvoza chizig‘idan to‘liq o‘tganda"],info:"To‘p darvoza chizig‘idan to‘liq o‘tishi kerak."},
+ {q:"Futbol o‘yinining boshida to‘p qayerdan o‘yinga kiritiladi?",a:["Burchak nuqtasidan","Markaziy nuqtadan","Jarima maydonidan","Darvoza ortidan"],right:["Markaziy nuqtadan"],info:"Uchrashuv markaziy nuqtadan boshlanadi."},
+ {q:"Futbolda sariq kartochka nimani bildiradi?",a:["Ogohlantirish","O‘yindan chetlatish","Avtomatik gol","Tanaffus"],right:["Ogohlantirish"],info:"Sariq kartochka — hakamning ogohlantirishi."},
+ {q:"Futbol to‘pini asosan qaysi tana a’zosi bilan o‘ynash mumkin?",a:["Qo‘l bilan (darvozabondan tashqari)","Oyoq bilan","Faqat bosh bilan","Faqat yelka bilan"],right:["Oyoq bilan"],info:"Maydon o‘yinchilari to‘pni asosan oyoq bilan o‘ynaydi."},
+ {q:"Futbolda tanaffus odatda asosiy vaqtning qaysi qismidan keyin bo‘ladi?",a:["Birinchi bo‘limdan","Uchrashuv tugagandan","Har 5 daqiqada","Faqat qo‘shimcha vaqtdan"],right:["Birinchi bo‘limdan"],info:"Ikki 45 daqiqalik bo‘lim orasida tanaffus bo‘ladi."},
+
+ // SHAXMAT — 15 ta
+ {q:"Shaxmat taxtasida nechta katak bor?",a:["32 ta","48 ta","64 ta","81 ta"],right:["64 ta"],info:"Shaxmat taxtasi 8×8, jami 64 katakdan iborat."},
+ {q:"Har bir o‘yinchi shaxmatni nechta dona bilan boshlaydi?",a:["12 ta","14 ta","16 ta","18 ta"],right:["16 ta"],info:"Har bir tomonda 16 ta dona bo‘ladi."},
+ {q:"Shaxmatda qirol qanday yuradi?",a:["Bir katak istalgan tomonga","Faqat diagonal bo‘ylab","Faqat to‘g‘ri oldinga","Istalgancha katak"],right:["Bir katak istalgan tomonga"],info:"Qirol odatda istalgan yo‘nalishda bir katak yuradi."},
+ {q:"Shaxmatda farzin qanday yuradi?",a:["Faqat bir katak","To‘g‘ri va diagonal bo‘ylab istalgancha","Faqat ot kabi","Faqat diagonal bir katak"],right:["To‘g‘ri va diagonal bo‘ylab istalgancha"],info:"Farzin to‘g‘ri va diagonal yo‘nalishlarda yuradi."},
+ {q:"Shaxmatda ot qanday yuradi?",a:["L shaklida","Faqat diagonal","To‘g‘ri chiziqda","Bir katak yon tomonga"],right:["L shaklida"],info:"Ot ikki katak bir yo‘nalishda va bir katak yon tomonga yuradi."},
+ {q:"Shaxmatda fil qaysi yo‘nalishda yuradi?",a:["Faqat to‘g‘ri","Faqat diagonal","Faqat oldinga","L shaklida"],right:["Faqat diagonal"],info:"Fil diagonal bo‘ylab yuradi."},
+ {q:"Shaxmatda rux qanday yuradi?",a:["Faqat diagonal","To‘g‘ri chiziq bo‘ylab","L shaklida","Faqat bir katak"],right:["To‘g‘ri chiziq bo‘ylab"],info:"Rux gorizontal va vertikal yo‘nalishda yuradi."},
+ {q:"Shaxmatda piyoda odatda qanday yuradi?",a:["Bir katak oldinga","Bir katak orqaga","L shaklida","Istalgan tomonga"],right:["Bir katak oldinga"],info:"Piyoda odatda oldinga bir katak yuradi; boshlang‘ich joyidan ikki katak yurishi ham mumkin."},
+ {q:"Shaxmatda o‘yinning asosiy maqsadi nima?",a:["Raqib qiroliga mot qo‘yish","Eng ko‘p piyoda yig‘ish","Taxtani to‘ldirish","Farzinni himoya qilish"],right:["Raqib qiroliga mot qo‘yish"],info:"Maqsad — raqib qirolini mot holatiga keltirish."},
+ {q:"Shaxmatda 'shoh' yoki 'shax' nimani bildiradi?",a:["Qirol hujum ostida ekanini","O‘yin tugaganini","Piyoda almashganini","Durangni"],right:["Qirol hujum ostida ekanini"],info:"Shax — qirolga hujum borligini bildiradi."},
+ {q:"Shaxmatda 'mot' nima?",a:["Qirol hujum ostida va qochish yo‘li yo‘q holat","Oddiy yurish","Piyodaning yurishi","Taxtani almashtirish"],right:["Qirol hujum ostida va qochish yo‘li yo‘q holat"],info:"Mot bo‘lsa, o‘yin tugaydi."},
+ {q:"Shaxmat taxtasida nechta gorizontal qator bor?",a:["6 ta","7 ta","8 ta","9 ta"],right:["8 ta"],info:"Taxtada 8 ta qator va 8 ta ustun bor."},
+ {q:"Shaxmatda qaysi dona L shaklida yuradi?",a:["Fil","Ot","Rux","Farzin"],right:["Ot"],info:"L shaklidagi yurish otga xos."},
+ {q:"Shaxmatda piyoda oxirgi qatorga yetib borsa, odatda nima bo‘lishi mumkin?",a:["Boshqa dona, ko‘pincha farzinga aylanishi","Darhol yutqazishi","Taxtadan yo‘qolishi shart","Qirolga aylanishi"],right:["Boshqa dona, ko‘pincha farzinga aylanishi"],info:"Piyoda oxirgi qatorga yetganda boshqa donaga almashtiriladi, qirol bo‘la olmaydi."},
+ {q:"Shaxmatda durang nimani anglatadi?",a:["Ikkala tomon ham yutqazdi","Hech bir tomon g‘alaba qilmadi","Faqat oq yutdi","O‘yin boshlanmadi"],right:["Hech bir tomon g‘alaba qilmadi"],info:"Durang — partiya g‘olibsiz yakunlanishi."}
+];
+let player="",idx=0,score=0,selected=new Set(),locked=false,startedAt=0;
+function screen(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");}
+function reports(){try{return JSON.parse(localStorage.getItem("osonQuizReports")||"[]")}catch{return []}}
+function saveReport(item){const r=reports();r.unshift(item);localStorage.setItem("osonQuizReports",JSON.stringify(r));}
+$("start").onclick=()=>{player=$("player").value.trim();if(!player){$("player").focus();$("player").placeholder="Avval ismingni yoz!";return}idx=0;score=0;startedAt=Date.now();$("playerTag").textContent="👤 "+player;screen("quiz");renderQuestion()};
+function renderQuestion(){
+ const q=questions[idx];selected.clear();locked=false;$("qcount").textContent=`SAVOL ${idx+1}/${questions.length}`;$("bar").style.width=`${idx/questions.length*100}%`;$("question").textContent=q.q;$("hint").textContent=q.right.length===2?"Ikkita javobni tanlang.":"Bitta javobni tanlang.";$("feedback").textContent="";$("next").disabled=true;$("next").textContent=idx===questions.length-1?"NATIJANI KO‘RISH →":"KEYINGI SAVOL →";$("answers").innerHTML="";
+ q.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+") "+answer;b.onclick=()=>choose(answer,b);$("answers").append(b)});
+}
+function choose(answer,button){
+ if(locked)return;
+ if(selected.has(answer)){selected.delete(answer);button.classList.remove("selected")}else{if(selected.size>=questions[idx].right.length)return;selected.add(answer);button.classList.add("selected")}
+ if(selected.size===questions[idx].right.length){locked=true;const q=questions[idx],win=q.right.every(x=>selected.has(x))&&selected.size===q.right.length;if(win)score++;[...$("answers").children].forEach(b=>{b.disabled=true;const value=b.textContent.slice(3);if(q.right.includes(value))b.classList.add("good");else if(selected.has(value))b.classList.add("wrong")});$("feedback").textContent=(win?"✅ To‘g‘ri! ":"❌ Noto‘g‘ri. ")+q.info;$("next").disabled=false}
+}
+$("next").onclick=()=>{if(idx<questions.length-1){idx++;renderQuestion()}else finish()};
+function finish(){
+ const total=questions.length,pct=Math.round(score/total*100),item={name:player,correct:score,incorrect:total-score,percent:pct,date:new Date().toLocaleString("uz-UZ"),timestamp:Date.now()};
+ saveReport(item);$("resultTitle").textContent=pct>=80?"🏆 ZO‘R NATIJA!":pct>=50?"⚡ YAXSHI!":"💪 YANA URINIB KO‘R!";$("resultText").textContent=player+", viktorinani yakunlading!";$("correct").textContent=score;$("incorrect").textContent=total-score;$("percent").textContent=pct+"%";screen("result");
+}
+$("again").onclick=()=>{$("player").value=player;$("start").click()};
+$("homeBtn").onclick=()=>screen("home");
+$("adminOpen").onclick=()=>{ $("adminPass").value="";$("loginNote").textContent="";screen("adminLogin")};
+$("backHome").onclick=()=>screen("home");
+$("login").onclick=()=>{if($("adminPass").value==="2468"){loadDashboard();screen("dashboard")}else $("loginNote").textContent="Parol noto‘g‘ri."};
+$("adminPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("login").click()});
+$("logout").onclick=()=>screen("home");
+function loadDashboard(){const r=reports();$("total").textContent=r.length;$("avg").textContent=(r.length?Math.round(r.reduce((a,x)=>a+x.percent,0)/r.length):0)+"%";$("best").textContent=(r.length?Math.max(...r.map(x=>x.percent)):0)+"%";$("reports").innerHTML="";r.forEach(x=>{const tr=document.createElement("tr");[x.name,x.correct,x.incorrect,x.percent+"%",x.date].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});$("reports").append(tr)})}
+$("export").onclick=()=>{const rows=[["Ism","Togri","Notogri","Foiz","Sana"],...reports().map(x=>[x.name,x.correct,x.incorrect,x.percent,x.date])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(";")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="oson_savol_javob_hisobot.csv";a.click();URL.revokeObjectURL(a.href)};
+</script>
+</body></html>
