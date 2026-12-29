@@ -122,7 +122,7 @@ let player="",idx=0,score=0,selected=new Set(),locked=false,startedAt=0;
 function screen(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");}
 function reports(){try{return JSON.parse(localStorage.getItem("osonQuizReports")||"[]")}catch{return []}}
 const SUPABASE_URL = "https://unewiaimcvkvmzinxqcr.supabase.co/rest/v1/";
-const SUPABASE_KEY = "BU_YERGA_PUBLISHABLE_KEY";
+const SUPABASE_KEY = "sb_publishable_tdp99lS4juDCzxCoq0plcg_ji1DuQjC";
 
 async function saveReport(item) {
     const r = reports();
